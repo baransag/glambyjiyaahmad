@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Glam Mart — Premium Beauty & Lifestyle Store</title>
+  <meta name="description" content="Shop premium beauty, skincare, makeup, perfumes, and lifestyle products. The Glam Mart by Jiya Ahmad.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║            ANNOUNCEMENT BAR                          ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div id="announcement-bar">
+  <div class="announce-scroll" id="announce-scroll">
+    <span>Free Shipping on Orders Above Rs 1500</span>
+    <span>Authentic Products Only</span>
+    <span>Order via WhatsApp: 03219954325</span>
+    <span>JazzCash &amp; Easypaisa Accepted</span>
+    <span>Cash on Delivery Available</span>
+    <span>New Arrivals Every Week</span>
+    <span>Free Shipping on Orders Above Rs 1500</span>
+    <span>Authentic Products Only</span>
+    <span>Order via WhatsApp: 03219954325</span>
+    <span>JazzCash &amp; Easypaisa Accepted</span>
+    <span>Cash on Delivery Available</span>
+    <span>New Arrivals Every Week</span>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                    NAVBAR                            ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<nav id="navbar">
+  <div class="nav-inner container">
+    <a href="#" class="nav-logo">The Glam <span>Mart</span></a>
+
+    <ul class="nav-links">
+      <li><a href="#" class="active" onclick="scrollToSection('hero',event)">Home</a></li>
+      <li><a href="#" onclick="scrollToSection('all-products',event)">Shop</a></li>
+      <li><a href="#" onclick="scrollToSection('categories-strip',event)">Categories</a></li>
+      <li><a href="#" onclick="scrollToSection('deals',event)">Deals</a></li>
+      <li><a href="#" onclick="scrollToSection('about',event)">About</a></li>
+      <li><a href="#" onclick="scrollToSection('contact',event)">Contact</a></li>
+    </ul>
+
+    <div class="nav-actions" style="position:relative;">
+      <div class="nav-search" style="position:relative;">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="search-input" placeholder="Search products…" autocomplete="off">
+        <div class="search-panel" id="search-panel"></div>
+      </div>
+      <button class="cart-btn" onclick="toggleCart()" title="Cart">
+        🛍️
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="#" onclick="scrollToSection('hero',event);toggleMobileNav()">Home</a>
+    <a href="#" onclick="scrollToSection('all-products',event);toggleMobileNav()">Shop</a>
+    <a href="#" onclick="scrollToSection('categories-strip',event);toggleMobileNav()">Categories</a>
+    <a href="#" onclick="scrollToSection('deals',event);toggleMobileNav()">Deals</a>
+    <a href="#" onclick="scrollToSection('about',event);toggleMobileNav()">About</a>
+    <a href="#" onclick="scrollToSection('contact',event);toggleMobileNav()">Contact</a>
+  </div>
+</nav>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                    HERO                              ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="hero">
+  <!-- Video Background -->
+  <video class="hero-video" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1600">
+    <!-- We'll use Unsplash animated via CSS since direct video URLs require auth -->
+  </video>
+
+  <!-- Image Slideshow -->
+  <div class="hero-slides" id="hero-slides">
+    <!-- Slides injected by JS -->
+  </div>
+
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">✦ Premium Beauty & Lifestyle</div>
+    <h1 class="hero-title">
+      The Glam
+      <span class="gold">Mart</span>
+    </h1>
+    <p class="hero-sub">Discover Luxury Beauty, Skincare & Lifestyle Products — Curated with Love by Jiya Ahmad</p>
+    <div class="hero-btns">
+      <button class="btn btn-gold btn-lg" onclick="scrollToSection('all-products',event)">
+        Shop Now ✨
+      </button>
+      <button class="btn btn-outline btn-lg" onclick="scrollToSection('deals',event)">
+        Today's Deals 🔥
+      </button>
+    </div>
+  </div>
+
+  <!-- Slide Dots -->
+  <div class="hero-dots" id="hero-dots"></div>
+  <!-- Scroll -->
+  <div class="scroll-indicator">Scroll</div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                    STATS BAR                         ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="stats-bar">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-num" id="stat-products">35+</span>
+        <div class="stat-label">Premium Products</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">2000+</span>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">17</span>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">100%</span>
+        <div class="stat-label">Authentic Quality</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║               CATEGORIES STRIP                       ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="categories-strip">
+  <div class="container">
+    <div class="section-header center reveal">
+      <span class="tag">Browse by Category</span>
+      <h2 class="heading-lg">Shop Our Collections</h2>
+      <div class="gold-divider"></div>
+    </div>
+    <div class="categories-scroll" id="categories-scroll">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║               DEALS / FLASH SALE                     ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="deals">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr auto;align-items:start;gap:32px;flex-wrap:wrap;">
+      <div class="reveal-left">
+        <div class="deal-badge">🔥 Flash Deals</div>
+        <h2 class="heading-lg">Today's Hot Offers</h2>
+        <div class="gold-divider left"></div>
+        <p style="color:rgba(255,255,255,0.6);margin-top:16px;font-size:0.95rem;">Exclusive discounts refreshed daily. Grab before they're gone!</p>
+        <!-- Countdown Timer -->
+        <div class="countdown">
+          <div class="countdown-item"><span class="countdown-num" id="cd-h">00</span><span class="countdown-label">Hours</span></div>
+          <div class="countdown-item"><span class="countdown-num" id="cd-m">00</span><span class="countdown-label">Mins</span></div>
+          <div class="countdown-item"><span class="countdown-num" id="cd-s">00</span><span class="countdown-label">Secs</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="deals-grid" id="deals-grid">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║            ALL PRODUCTS SECTION                      ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="all-products" class="products-section" style="background:var(--off-white);">
+  <div class="container">
+    <div class="section-header center reveal">
+      <span class="tag">Our Collection</span>
+      <h2 class="heading-lg">All Products</h2>
+      <div class="gold-divider"></div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;justify-content:center;" id="filter-bar">
+      <!-- Injected by JS -->
+    </div>
+
+    <div class="products-grid" id="all-products-grid">
+      <!-- Injected by JS -->
+    </div>
+
+    <div class="center" style="margin-top:48px;" id="load-more-wrap">
+      <button class="btn btn-outline btn-lg" id="load-more-btn" onclick="loadMoreProducts()">Load More Products</button>
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                MID BANNER                            ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section class="banner-section">
+  <div class="banner-bg-text">GLAM</div>
+  <div class="container">
+    <div class="banner-content reveal">
+      <span class="tag" style="display:inline-block;margin-bottom:12px;font-size:0.75rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);">Exclusive Collection</span>
+      <h2 class="heading-xl" style="color:var(--white);">Beauty Is Your <span style="color:var(--gold);font-style:italic;">Superpower</span></h2>
+      <p>Discover makeup, skincare, perfumes & more — all curated for the modern woman who deserves the best.</p>
+      <button class="btn btn-gold btn-lg" onclick="scrollToSection('all-products',event)">Explore Collection</button>
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                ABOUT SECTION                         ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal-left">
+        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=700&q=80" alt="Jiya Ahmad — Founder" loading="lazy">
+        <div class="about-img-decoration"></div>
+        <div class="about-img-badge">Founder & CEO</div>
+      </div>
+      <div class="about-text reveal-right">
+        <span class="tag">About The Owner</span>
+        <h2 class="heading-lg">Jiya Ahmad</h2>
+        <div class="gold-divider left"></div>
+        <p>Jiya Ahmad is a passionate entrepreneur and founder of The Glam Mart, focused on delivering premium beauty and lifestyle products with elegance, trust, and quality.</p>
+        <p>With a deep love for beauty and a commitment to authenticity, Jiya has built The Glam Mart into a trusted destination for women who seek quality skincare, makeup, and lifestyle essentials — all at accessible prices.</p>
+        <div class="about-features">
+          <div class="about-feature">
+            <div class="icon">✨</div>
+            <div>
+              <h4>Authentic Products</h4>
+              <p>100% genuine, no duplicates</p>
+            </div>
+          </div>
+          <div class="about-feature">
+            <div class="icon">🚀</div>
+            <div>
+              <h4>Fast Delivery</h4>
+              <p>Nationwide Pakistan shipping</p>
+            </div>
+          </div>
+          <div class="about-feature">
+            <div class="icon">💛</div>
+            <div>
+              <h4>Trusted Brand</h4>
+              <p>2000+ happy customers</p>
+            </div>
+          </div>
+          <div class="about-feature">
+            <div class="icon">💎</div>
+            <div>
+              <h4>Premium Quality</h4>
+              <p>Luxury at every price point</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║               TESTIMONIALS                           ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-header center reveal">
+      <span class="tag">Customer Love</span>
+      <h2 class="heading-lg">What Our Customers Say</h2>
+      <div class="gold-divider"></div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">The Korean Sheet Mask is absolutely amazing! My skin feels so refreshed and glowy. Packaging was perfect and delivery was super fast. Will definitely order again!</p>
+        <div class="testimonial-author">
+          <img class="author-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="Sana K.">
+          <div><div class="author-name">Sana K.</div><div class="author-location">Lahore, PK</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal" style="transition-delay:0.15s;">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">Got the Onion Shampoo and honestly my hair fall reduced so much. The Glam Mart products are 100% authentic. Love the premium packaging!</p>
+        <div class="testimonial-author">
+          <img class="author-avatar" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=80&q=80" alt="Ayesha M.">
+          <div><div class="author-name">Ayesha M.</div><div class="author-location">Karachi, PK</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal" style="transition-delay:0.3s;">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">Ordered via WhatsApp and everything was smooth. The 24K Gold Mask is my new obsession. Great quality at such affordable prices. Highly recommended!</p>
+        <div class="testimonial-author">
+          <img class="author-avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=80" alt="Fatima R.">
+          <div><div class="author-name">Fatima R.</div><div class="author-location">Faisalabad, PK</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                CONTACT SECTION                       ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section id="contact">
+  <div class="container">
+    <div class="section-header center reveal">
+      <span class="tag" style="color:var(--gold);">Get in Touch</span>
+      <h2 class="heading-lg">Contact Us</h2>
+      <div class="gold-divider"></div>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info reveal-left">
+        <h3>We'd Love to Hear From You</h3>
+        <div class="contact-item">
+          <div class="contact-icon">📱</div>
+          <div class="contact-item-text">
+            <h4>WhatsApp Order</h4>
+            <a href="https://wa.me/923219954325" target="_blank">03219954325</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div class="contact-item-text">
+            <h4>Email Us</h4>
+            <a href="mailto:gmbyjiya539@gmail.com">gmbyjiya539@gmail.com</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div class="contact-item-text">
+            <h4>Business Hours</h4>
+            <p>Mon–Sat: 9 AM – 9 PM PKT</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📦</div>
+          <div class="contact-item-text">
+            <h4>Delivery</h4>
+            <p>Nationwide Pakistan · 2–5 Business Days</p>
+          </div>
+        </div>
+      </div>
+      <form class="contact-form reveal-right" onsubmit="submitContactForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" class="form-input" id="cf-name" placeholder="Enter your name" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" class="form-input" id="cf-phone" placeholder="03XXXXXXXXX" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" class="form-input" id="cf-email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea class="form-input" id="cf-msg" rows="5" placeholder="How can we help you?" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold" style="align-self:flex-start;">Send Message ✉️</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                    FOOTER                            ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="logo-text">The Glam <span>Mart</span></span>
+        <p>Premium beauty and lifestyle store by Jiya Ahmad. Delivering elegance, trust, and authentic products across Pakistan.</p>
+        <div class="footer-socials">
+          <a class="social-btn" href="https://wa.me/923219954325" target="_blank" title="WhatsApp">💬</a>
+          <a class="social-btn" href="mailto:gmbyjiya539@gmail.com" title="Email">📧</a>
+          <a class="social-btn" href="#" title="Instagram">📸</a>
+          <a class="social-btn" href="#" title="Facebook">👍</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#" onclick="scrollToSection('hero',event)">Home</a></li>
+          <li><a href="#" onclick="scrollToSection('all-products',event)">Shop All</a></li>
+          <li><a href="#" onclick="scrollToSection('deals',event)">Daily Deals</a></li>
+          <li><a href="#" onclick="scrollToSection('about',event)">About Us</a></li>
+          <li><a href="#" onclick="scrollToSection('contact',event)">Contact</a></li>
+          <li><a href="admin.html">Admin Panel</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <ul>
+          <li><a href="#">Skincare</a></li>
+          <li><a href="#">Makeup</a></li>
+          <li><a href="#">Perfumes</a></li>
+          <li><a href="#">Shampoos</a></li>
+          <li><a href="#">Baby Items</a></li>
+          <li><a href="#">Household</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Track Order</a></li>
+          <li><a href="#">Return Policy</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+          <li><a href="https://wa.me/923219954325" target="_blank">WhatsApp Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 The Glam Mart. By <span>Jiya Ahmad</span>. All rights reserved.</p>
+      <div class="payment-logos">
+        <span class="payment-logo">JazzCash</span>
+        <span class="payment-logo">EasyPaisa</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║                CART SIDEBAR                          ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3>🛍️ Your Cart</h3>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items-container">
+    <div class="cart-empty">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cart-footer" style="display:none;">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <strong id="cart-total">Rs 0</strong>
+    </div>
+    <button class="btn btn-gold" style="width:100%;justify-content:center;margin-bottom:10px;" onclick="openCheckout()">
+      Checkout 💳
+    </button>
+    <button class="btn btn-black" style="width:100%;justify-content:center;" onclick="orderViaWhatsApp()">
+      Order via WhatsApp 💬
+    </button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║              CHECKOUT MODAL                          ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="modal-overlay" id="checkout-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Complete Your Order</h3>
+      <button class="modal-close" onclick="closeCheckout()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="checkout-steps">
+        <div class="checkout-step active" id="step-1">1. Details</div>
+        <div class="checkout-step" id="step-2">2. Payment</div>
+        <div class="checkout-step" id="step-3">3. Confirm</div>
+      </div>
+
+      <!-- Step 1: Customer Details -->
+      <div id="checkout-step-1">
+        <div class="form-section-title">Customer Information</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" class="form-input" id="co-name" placeholder="Your full name" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" class="form-input" id="co-phone" value="03219954325" required>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" class="form-input" id="co-email" value="gmbyjiya539@gmail.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Delivery Address *</label>
+            <textarea class="form-input" id="co-address" rows="3" placeholder="Street, Area, Landmark" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>City *</label>
+            <input type="text" class="form-input" id="co-city" placeholder="Your city" required>
+          </div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:20px;width:100%;justify-content:center;" onclick="checkoutStep(2)">Continue to Payment →</button>
+      </div>
+
+      <!-- Step 2: Payment -->
+      <div id="checkout-step-2" style="display:none;">
+        <div class="form-section-title">Select Payment Method</div>
+        <div class="payment-options">
+          <div class="payment-option selected" id="pay-jazzcash" onclick="selectPayment('JazzCash')">
+            <div class="p-icon">📱</div>
+            <div class="p-name">JazzCash</div>
+          </div>
+          <div class="payment-option" id="pay-easypaisa" onclick="selectPayment('EasyPaisa')">
+            <div class="p-icon">💚</div>
+            <div class="p-name">EasyPaisa</div>
+          </div>
+        </div>
+
+        <div class="form-section-title" style="margin-top:24px;">Payment Type</div>
+        <div class="payment-type-options">
+          <div class="ptype-option selected" id="ptype-full" onclick="selectPayType('Full Payment')">Full Payment</div>
+          <div class="ptype-option" id="ptype-adv" onclick="selectPayType('50% Advance')">50% Advance</div>
+        </div>
+
+        <div class="order-instruction" style="margin-top:20px;">
+          💸 <strong>Send payment to:</strong> <strong style="font-size:1rem;">03219954325</strong><br>
+          (JazzCash / EasyPaisa)<br>
+          <small style="color:#888;">Take a screenshot of your payment and share on WhatsApp after ordering.</small>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:20px;">
+          <button class="btn btn-outline" onclick="checkoutStep(1)" style="flex:1;justify-content:center;">← Back</button>
+          <button class="btn btn-gold" onclick="checkoutStep(3)" style="flex:2;justify-content:center;">Review Order →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Confirm -->
+      <div id="checkout-step-3" style="display:none;">
+        <div class="form-section-title">Order Summary</div>
+        <div id="order-review-content"></div>
+        <div style="display:flex;gap:12px;margin-top:24px;">
+          <button class="btn btn-outline" onclick="checkoutStep(2)" style="flex:1;justify-content:center;">← Back</button>
+          <button class="btn btn-gold btn-lg" onclick="confirmOrder()" style="flex:2;justify-content:center;">Confirm Order 🚀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║           QUICK VIEW MODAL                           ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="modal-overlay" id="quickview-modal">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header">
+      <h3 id="qv-title">Product Quick View</h3>
+      <button class="modal-close" onclick="closeQuickView()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="product-modal-grid" id="qv-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/923219954325" class="whatsapp-float" target="_blank" title="Order via WhatsApp">💬</a>
+
+<!-- Firebase + App JS -->
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — The Glam Mart</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOGIN SCREEN
+     ══════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">The Glam <span>Mart</span></div>
+    <div class="login-subtitle">Admin Dashboard — Secure Access Only</div>
+    <div class="login-card">
+      <h2>Welcome Back 👑</h2>
+      <p>Sign in with your admin credentials to continue.</p>
+      <form onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" class="form-input" id="login-email" value="gmbyjiya539@gmail.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-input" id="login-pass" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="login-btn" id="login-btn">Sign In →</button>
+        <div class="login-error" id="login-error"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ADMIN APP
+     ══════════════════════════════════════════════════════════ -->
+<div id="admin-app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="logo">The Glam <span>Mart</span></span>
+      <span class="admin-tag">⚡ Admin Panel</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('products')">
+        <span class="nav-icon">📦</span> Products
+        <span class="badge" id="nav-prod-count">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('orders')">
+        <span class="nav-icon">🛒</span> Orders
+        <span class="badge" id="nav-ord-count">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('deals')">
+        <span class="nav-icon">🔥</span> Deals
+      </button>
+
+      <div class="nav-section-label">Manage</div>
+      <button class="nav-item" onclick="showPage('categories')">
+        <span class="nav-icon">📂</span> Categories
+      </button>
+      <button class="nav-item" onclick="showPage('customers')">
+        <span class="nav-icon">👥</span> Customers
+      </button>
+      <button class="nav-item" onclick="showPage('settings')">
+        <span class="nav-icon">⚙️</span> Settings
+      </button>
+
+      <div class="nav-section-label">Store</div>
+      <a class="nav-item" href="index.html" target="_blank">
+        <span class="nav-icon">🏪</span> View Store
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar">JA</div>
+        <div>
+          <div class="admin-name">Jiya Ahmad</div>
+          <div class="admin-email">gmbyjiya539@gmail.com</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+      <div class="top-bar-actions">
+        <span class="top-bar-date" id="top-date"></span>
+        <button class="btn btn-gold btn-sm" onclick="showPage('products');setTimeout(()=>openProductModal(),100)">+ Add Product</button>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+
+      <!-- ════════════════════════════════════════
+           DASHBOARD PAGE
+           ════════════════════════════════════════ -->
+      <div class="page active" id="page-dashboard">
+        <!-- Stat Cards -->
+        <div class="stats-grid" id="dash-stats">
+          <div class="stat-card">
+            <div class="s-icon">📦</div>
+            <div class="s-value" id="ds-products">—</div>
+            <div class="s-label">Total Products</div>
+            <div class="s-change">↑ Active in store</div>
+          </div>
+          <div class="stat-card">
+            <div class="s-icon">🛒</div>
+            <div class="s-value" id="ds-orders">—</div>
+            <div class="s-label">Total Orders</div>
+            <div class="s-change">↑ Lifetime</div>
+          </div>
+          <div class="stat-card">
+            <div class="s-icon">💰</div>
+            <div class="s-value" id="ds-revenue">—</div>
+            <div class="s-label">Revenue (PKR)</div>
+            <div class="s-change" id="ds-rev-change">↑ All time</div>
+          </div>
+          <div class="stat-card">
+            <div class="s-icon">👥</div>
+            <div class="s-value" id="ds-customers">—</div>
+            <div class="s-label">Customers</div>
+            <div class="s-change">↑ Registered</div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:28px;">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Revenue Overview</div><div class="card-subtitle">Monthly sales (PKR)</div></div>
+            </div>
+            <div class="chart-container" id="revenue-chart"></div>
+            <div style="display:flex;justify-content:space-around;margin-top:28px;" id="chart-labels"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Order Status</div><div class="card-subtitle">Distribution</div></div>
+            </div>
+            <div id="order-status-chart" style="padding:8px 0;"></div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Recent Orders</div></div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('orders')">View All</button>
+          </div>
+          <div class="table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>#Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-tbody">
+                <tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:24px;">Loading orders…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════
+           PRODUCTS PAGE
+           ════════════════════════════════════════ -->
+      <div class="page" id="page-products">
+        <div class="table-controls">
+          <div class="table-search">
+            🔍 <input type="text" id="prod-search" placeholder="Search products…" oninput="filterProductsTable()">
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="table-filter">
+              <select id="prod-cat-filter" onchange="filterProductsTable()">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+            <button class="btn btn-gold" onclick="openProductModal()">+ Add Product</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th><th>Code</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Badge</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody">
+                <tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:24px;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════
+           ORDERS PAGE
+           ════════════════════════════════════════ -->
+      <div class="page" id="page-orders">
+        <div class="table-controls">
+          <div class="table-search">
+            🔍 <input type="text" id="order-search" placeholder="Search orders…" oninput="filterOrdersTable()">
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="table-filter">
+              <select id="order-status-filter" onchange="filterOrdersTable()">
+                <option value="">All Status</option>
+                <option>Pending</option>
+                <option>Confirmed</option>
+                <option>Shipped</option>
+                <option>Delivered</option>
+                <option>Cancelled</option>
+              </select>
+            </div>
+            <button class="btn btn-gold" onclick="openAddOrderModal()">+ Manual Order</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Customer</th><th>Phone</th><th>City</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <tr><td colspan="10" style="text-align:center;color:var(--text-dim);padding:24px;">Loading orders…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════
+           DEALS PAGE
+           ════════════════════════════════════════ -->
+      <div class="page" id="page-deals">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+          <button class="btn btn-gold" onclick="openDealModal()">+ Add Deal</button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Product</th><th>Discount %</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="deals-tbody">
+                <tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:24px;">No deals yet. Add your first deal!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════
+           CATEGORIES PAGE
+           ════════════════════════════════════════ -->
+      <div class="page" id="page-categories">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+          <button class="btn btn-gold" onclick="openCategoryModal()">+ Add Category</button>
+        </div>
+        <div class="category-cards" id="categories-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════
+           CUSTOMERS PAGE
+           ════════════════════════════════════════ -->
+      <div class="page" id="page-customers">
+        <div class="table-controls">
+          <div class="table-search">
+            🔍 <input type="text" id="cust-search" placeholder="Search customers…" oninput="filterCustomersTable()">
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>City</th><th>Date</th><th>Action</th></tr>
+              </thead>
+              <tbody id="customers-tbody">
+                <tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:24px;">Loading customers…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════════════
+           SETTINGS PAGE
+           ════════════════════════════════════════ -->
+      <div class="page" id="page-settings">
+        <div class="settings-grid">
+          <div class="setting-card">
+            <h3>💬 WhatsApp Settings</h3>
+            <div class="form-group">
+              <label>WhatsApp Number</label>
+              <input type="text" class="form-input" id="s-whatsapp" placeholder="03XXXXXXXXX">
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="saveSetting('whatsapp','s-whatsapp')">Save</button>
+          </div>
+          <div class="setting-card">
+            <h3>📧 Email Settings</h3>
+            <div class="form-group">
+              <label>Contact Email</label>
+              <input type="email" class="form-input" id="s-email" placeholder="your@email.com">
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="saveSetting('email','s-email')">Save</button>
+          </div>
+          <div class="setting-card">
+            <h3>💳 Payment Instructions</h3>
+            <div class="form-group">
+              <label>Instructions</label>
+              <textarea class="form-input" id="s-pay-inst" rows="4" placeholder="Payment instructions for customers…"></textarea>
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="saveSetting('paymentInstructions','s-pay-inst')">Save</button>
+          </div>
+          <div class="setting-card">
+            <h3>🏪 Store Settings</h3>
+            <div class="form-group">
+              <label>Store Name</label>
+              <input type="text" class="form-input" id="s-store-name" value="The Glam Mart">
+            </div>
+            <div class="form-group">
+              <label>Tagline</label>
+              <input type="text" class="form-input" id="s-tagline" value="Premium Beauty & Lifestyle Store">
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="saveStoreSettings()">Save</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end page-content -->
+  </main>
+</div><!-- end admin-app -->
+
+<!-- ══════════════════════════════════════════════════════════
+     MODALS
+     ══════════════════════════════════════════════════════════ -->
+
+<!-- Product Modal -->
+<div class="modal-backdrop" id="product-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="prod-modal-title">Add Product</h3>
+      <button class="modal-close-btn" onclick="closeModal('product-modal')">✕</button>
+    </div>
+    <div class="modal-body-form">
+      <input type="hidden" id="prod-id">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" class="form-input" id="prod-name" placeholder="e.g. Korean Sheet Mask" required>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select class="form-input" id="prod-category">
+            <option value="Skin Care">Skin Care</option>
+            <option value="Makeup">Makeup</option>
+            <option value="Face Wash">Face Wash</option>
+            <option value="Cleansers">Cleansers</option>
+            <option value="Whitening Creams">Whitening Creams</option>
+            <option value="Wipes">Wipes</option>
+            <option value="Sunblock">Sunblock</option>
+            <option value="Powders">Powders</option>
+            <option value="Shampoos">Shampoos</option>
+            <option value="Body Care">Body Care</option>
+            <option value="Perfumes">Perfumes</option>
+            <option value="Baby Items">Baby Items</option>
+            <option value="Jewelry">Jewelry</option>
+            <option value="Household">Household</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Stationery">Stationery</option>
+            <option value="Food Items">Food Items</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Price (PKR) *</label>
+          <input type="number" class="form-input" id="prod-price" placeholder="0" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>Old Price (PKR)</label>
+          <input type="number" class="form-input" id="prod-old-price" placeholder="0 (optional)">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Stock Quantity</label>
+          <input type="number" class="form-input" id="prod-stock" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>Badge</label>
+          <select class="form-input" id="prod-badge">
+            <option value="">None</option>
+            <option value="New">New</option>
+            <option value="Hot">Hot</option>
+            <option value="Sale">Sale</option>
+            <option value="Beauty">Beauty</option>
+            <option value="Luxury">Luxury</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Image URL</label>
+        <input type="url" class="form-input" id="prod-img" placeholder="https://images.unsplash.com/…">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea class="form-input" id="prod-desc" rows="3" placeholder="Product description…"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button class="btn btn-outline" onclick="closeModal('product-modal')">Cancel</button>
+        <button class="btn btn-gold" onclick="saveProduct()">💾 Save Product</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Modal (Update Status) -->
+<div class="modal-backdrop" id="order-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Order Details</h3>
+      <button class="modal-close-btn" onclick="closeModal('order-modal')">✕</button>
+    </div>
+    <div class="modal-body-form" id="order-modal-body">
+    </div>
+  </div>
+</div>
+
+<!-- Deal Modal -->
+<div class="modal-backdrop" id="deal-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="deal-modal-title">Add Deal</h3>
+      <button class="modal-close-btn" onclick="closeModal('deal-modal')">✕</button>
+    </div>
+    <div class="modal-body-form">
+      <input type="hidden" id="deal-id">
+      <div class="form-group">
+        <label>Product Name *</label>
+        <input type="text" class="form-input" id="deal-product" placeholder="Product name">
+      </div>
+      <div class="form-group">
+        <label>Product Code</label>
+        <input type="text" class="form-input" id="deal-code" placeholder="GM1001">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Discount % *</label>
+          <input type="number" class="form-input" id="deal-discount" placeholder="20" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" id="deal-status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" class="form-input" id="deal-start">
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" class="form-input" id="deal-end">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('deal-modal')">Cancel</button>
+        <button class="btn btn-gold" onclick="saveDeal()">💾 Save Deal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Category Modal -->
+<div class="modal-backdrop" id="category-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="cat-modal-title">Add Category</h3>
+      <button class="modal-close-btn" onclick="closeModal('category-modal')">✕</button>
+    </div>
+    <div class="modal-body-form">
+      <input type="hidden" id="cat-id">
+      <div class="form-group">
+        <label>Category Name *</label>
+        <input type="text" class="form-input" id="cat-name" placeholder="e.g. Skin Care">
+      </div>
+      <div class="form-group">
+        <label>Icon (Emoji)</label>
+        <input type="text" class="form-input" id="cat-icon" placeholder="🌿">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" class="form-input" id="cat-desc" placeholder="Short description">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('category-modal')">Cancel</button>
+        <button class="btn btn-gold" onclick="saveCategory()">💾 Save Category</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Manual Order Modal -->
+<div class="modal-backdrop" id="add-order-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Add Manual Order</h3>
+      <button class="modal-close-btn" onclick="closeModal('add-order-modal')">✕</button>
+    </div>
+    <div class="modal-body-form">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Customer Name *</label>
+          <input type="text" class="form-input" id="mo-name">
+        </div>
+        <div class="form-group">
+          <label>Phone *</label>
+          <input type="text" class="form-input" id="mo-phone">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="form-input" id="mo-email">
+        </div>
+        <div class="form-group">
+          <label>City *</label>
+          <input type="text" class="form-input" id="mo-city">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <textarea class="form-input" id="mo-address" rows="2"></textarea>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" class="form-input" id="mo-product">
+        </div>
+        <div class="form-group">
+          <label>Total (PKR) *</label>
+          <input type="number" class="form-input" id="mo-total" min="0">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select class="form-input" id="mo-pay">
+            <option>JazzCash</option><option>EasyPaisa</option><option>COD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" id="mo-status">
+            <option>Pending</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('add-order-modal')">Cancel</button>
+        <button class="btn btn-gold" onclick="saveManualOrder()">💾 Save Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="a-toast-container"></div>
+
+<script src="firebase-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
